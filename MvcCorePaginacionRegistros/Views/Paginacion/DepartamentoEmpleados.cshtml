@@ -1,0 +1,116 @@
+@model MvcCorePaginacionRegistros.Models.Empleado
+
+@{
+    ViewData["Title"] = "Departamento con Empleados";
+    // Obtener datos del departamento desde ViewData
+    var departamento = ViewData["DEPARTAMENTO"] as MvcCorePaginacionRegistros.Models.Departamento;
+    int idDepartamento = (int)ViewData["IDDEPARTAMENTO"];
+    // Variables para la navegación entre empleados
+    int posicionActual = (int)ViewData["POSICIONACTUAL"];
+    int primero = (int)ViewData["PRIMERO"];
+    int ultimo = (int)ViewData["ULTIMO"];
+    int siguiente = (int)ViewData["SIGUIENTE"];
+    int anterior = (int)ViewData["ANTERIOR"];
+}
+
+<h1>Departamento: @(departamento?.Nombre ?? "Sin nombre")</h1>
+
+@* Card con información del departamento *@
+<div class="card mb-4">
+    <div class="card-header bg-primary text-white">
+        <h5>Información del Departamento</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Número de Departamento:</strong> @departamento.IdDepartamento</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Nombre:</strong> @departamento.Nombre</p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Localidad:</strong> @departamento.Localidad</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2>Empleados del Departamento</h2>
+
+@* Mostrar empleado actual si existe y hay empleados en el departamento *@
+@if (Model != null && posicionActual > 0)
+{
+    @* Card con información del empleado actual *@
+    <div class="card">
+        <div class="card-header bg-info text-white">
+            <h5>Empleado @posicionActual de @ultimo</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <p><strong>ID Empleado:</strong> @Model.IdEmpleado</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Apellido:</strong> @Model.Apellido</p>
+                </div>
+                <div class="col-md-6">
+                    <p><strong>Oficio:</strong> @Model.Oficio</p>
+                </div>
+                <div class="col-md-6">
+                    @* ToString("C") formatea el salario como moneda *@
+                    <p><strong>Salario:</strong> @Model.Salario.ToString("C")</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* Barra de navegación entre empleados *@
+    <div class="mt-3">
+        <nav aria-label="Navegación de empleados">
+            <ul class="pagination justify-content-center">
+                @* Botón Primero - deshabilitado si estamos en el primer empleado *@
+                <li class="page-item @(posicionActual <= primero ? "disabled" : "")">
+                    <a class="page-link" asp-controller="Paginacion" asp-action="DepartamentoEmpleados" asp-route-id="@idDepartamento" asp-route-posicion="@primero">
+                        Primero
+                    </a>
+                </li>
+                @* Botón Anterior - deshabilitado si estamos en el primer empleado *@
+                <li class="page-item @(posicionActual <= primero ? "disabled" : "")">
+                    <a class="page-link" asp-controller="Paginacion" asp-action="DepartamentoEmpleados" asp-route-id="@idDepartamento" asp-route-posicion="@anterior">
+                        Anterior
+                    </a>
+                </li>
+                @* Indicador de posición actual *@
+                <li class="page-item active">
+                    <span class="page-link">
+                        @posicionActual de @ultimo
+                    </span>
+                </li>
+                @* Botón Siguiente - deshabilitado si estamos en el último empleado *@
+                <li class="page-item @(posicionActual >= ultimo ? "disabled" : "")">
+                    <a class="page-link" asp-controller="Paginacion" asp-action="DepartamentoEmpleados" asp-route-id="@idDepartamento" asp-route-posicion="@siguiente">
+                        Siguiente
+                    </a>
+                </li>
+                @* Botón Último - deshabilitado si estamos en el último empleado *@
+                <li class="page-item @(posicionActual >= ultimo ? "disabled" : "")">
+                    <a class="page-link" asp-controller="Paginacion" asp-action="DepartamentoEmpleados" asp-route-id="@idDepartamento" asp-route-posicion="@ultimo">
+                        Último
+                    </a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+}
+else
+{
+    @* Mensaje cuando el departamento no tiene empleados *@
+    <div class="alert alert-warning" role="alert">
+        No hay empleados en este departamento.
+    </div>
+}
+
+@* Botón para volver a la página principal *@
+<div class="mt-3">
+    <a class="btn btn-secondary" asp-controller="Home" asp-action="Index">Volver</a>
+</div>

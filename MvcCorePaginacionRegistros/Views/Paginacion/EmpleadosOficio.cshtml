@@ -1,0 +1,60 @@
+﻿@model List<Empleado>
+
+<h1>Paginación por oficio</h1>
+
+<form method="get" asp-action="EmpleadosOficio">
+    <div class="form-group">
+        <label for="oficio">Oficio:</label>
+        <input type="text" class="form-control" id="oficio" name="oficio" value="@ViewData["OFICIO"]" />
+    </div>
+    <button type="submit" class="btn btn-primary">Buscar</button>
+</form>
+@{
+    int numRegistros = 0;
+    int numpaginas = 1;
+    string oficio = "";
+    if(ViewData["REGISTROS"] != null)
+    {
+        numRegistros = (int)ViewData["REGISTROS"];
+        oficio = (string)ViewData["OFICIO"];
+
+    }
+}
+@if (Model != null)
+{
+    <ul class="list-group list-group-horizontal">
+        @for (int i = 1; i <= numRegistros; i += 3)
+        {
+            <li class="list-group-item">
+                <a asp-controller="Paginacion" asp-action="EmpleadosOficio" asp-route-posicion="@i" asp-route-oficio="@oficio">@numpaginas</a>
+            </li>
+            numpaginas++;
+        }
+    </ul>
+    
+}
+
+<hr />
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Apellido</th>
+            <th>Oficio</th>
+            <th>Salario</th>
+            <th>Departamento</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (Empleado empleado in Model)
+        {
+            <tr>
+                <td>@empleado.IdEmpleado</td>
+                <td>@empleado.Apellido</td>
+                <td>@empleado.Oficio</td>
+                <td>@empleado.Salario</td>
+                <td>@empleado.IdDepartamento</td>
+            </tr>
+        }
+    </tbody>
